@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fast Writing Pro - Extreme Speed</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Poppins:wght@400;600&family=JetBrains+Mono:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        overflow: hidden;
+      }
+      .font-logo {
+        font-family: "Orbitron", sans-serif;
+      }
+      .font-mono {
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .char {
+        color: #64748b;
+        transition: all 0.1s ease;
+      }
+      .char.correct {
+        color: #22d3ee;
+        text-shadow: 0 0 8px rgba(34, 211, 238, 0.6);
+      }
+      .char.incorrect {
+        color: #ef4444;
+        background: rgba(239, 68, 68, 0.2);
+        border-radius: 4px;
+      }
+
+      .cursor {
+        border-left: 3px solid #22d3ee;
+        animation: blink 0.8s infinite;
+        margin-left: -2px;
+      }
+      @keyframes blink {
+        50% {
+          border-color: transparent;
+        }
+      }
+
+      .rocket-float {
+        animation: float 3s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0);
+        }
+        50% {
+          transform: translateY(-20px) rotate(5deg);
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-[#0f172a] min-h-screen flex items-center justify-center p-4">
+    <div id="start-screen" class="text-center transition-all duration-500">
+      <div class="rocket-float inline-block mb-8 relative">
+        <div
+          class="bg-gradient-to-br from-cyan-500 to-blue-700 p-10 rounded-[40px] shadow-[0_0_60px_rgba(6,182,212,0.4)] border-b-8 border-blue-900"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="90"
+            height="90"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="white"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <path d="M6 10h.01" />
+            <path d="M10 10h.01" />
+            <path d="M14 10h.01" />
+            <path d="M18 10h.01" />
+            <path d="M6 14h.01" />
+            <path d="M18 14h.01" />
+            <path d="M10 14h12" />
+          </svg>
+        </div>
+        <div
+          class="absolute -top-4 -right-4 bg-orange-500 p-4 rounded-full border-4 border-[#0f172a] shadow-lg"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="white"
+          >
+            <path d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+      </div>
+
+      <h1 class="font-logo text-6xl text-white mb-3 tracking-tighter italic">
+        FAST<span class="text-cyan-400">WRITING</span>
+      </h1>
+      <p
+        class="text-blue-400/60 tracking-[0.6em] text-sm font-bold uppercase mb-12"
+      >
+        Turbo Keyboard Mode
+      </p>
+
+      <button
+        id="start-btn"
+        class="group relative px-16 py-5 bg-cyan-500 text-slate-900 font-black rounded-2xl overflow-hidden transition-all hover:scale-110 active:scale-95 cursor-pointer shadow-[0_20px_40px_rgba(6,182,212,0.3)]"
+      >
+        <span class="relative z-10 text-xl tracking-widest">START TYPING</span>
+        <div
+          class="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-300"
+        ></div>
+      </button>
+    </div>
+
+    <div id="game-section" class="hidden w-full max-w-5xl">
+      <div class="flex justify-between items-end mb-10">
+        <div>
+          <h2 class="font-logo text-2xl text-white opacity-50">TYPING TEST</h2>
+          <div class="h-1 w-20 bg-cyan-500 mt-2"></div>
+        </div>
+        <div class="flex gap-8">
+          <div class="text-right">
+            <p
+              class="text-slate-500 text-xs font-bold uppercase tracking-widest"
+            >
+              Time
+            </p>
+            <p id="timer" class="text-4xl font-logo text-cyan-400">0.0</p>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="bg-slate-800/40 p-12 rounded-[32px] border border-slate-700/50 backdrop-blur-xl relative shadow-2xl"
+      >
+        <div
+          id="text-display"
+          class="font-mono text-3xl md:text-4xl leading-relaxed text-left select-none outline-none"
+        ></div>
+        <input
+          type="text"
+          id="typing-input"
+          class="absolute inset-0 opacity-0 cursor-default"
+          autofocus
+        />
+      </div>
+
+      <p
+        class="text-center mt-8 text-slate-500 animate-pulse uppercase tracking-[0.3em] text-xs font-bold"
+      >
+        Step it on!
+      </p>
+    </div>
+
+    <div id="result-screen" class="hidden text-center scale-110 transition-all">
+      <div
+        class="bg-slate-800 p-16 rounded-[40px] border-t-4 border-cyan-500 shadow-2xl relative"
+      >
+        <div
+          class="absolute -top-10 left-1/2 -translate-x-1/2 bg-cyan-500 text-slate-900 font-black px-8 py-2 rounded-full shadow-xl"
+        >
+          FINISHED
+        </div>
+
+        <h2 class="font-logo text-4xl text-white mb-10">YOU'VE DONE!</h2>
+
+        <div class="flex items-center justify-center gap-12 mb-12">
+          <div class="text-center">
+            <p class="text-slate-500 text-xs font-bold uppercase mb-2">
+              All time
+            </p>
+            <p class="text-6xl font-black text-white">
+              <span id="final-time">0.0</span>
+              <span class="text-cyan-500 text-2xl font-logo">s</span>
+            </p>
+          </div>
+        </div>
+
+        <button
+          onclick="location.reload()"
+          class="w-full py-5 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-black rounded-2xl hover:brightness-110 transition-all shadow-lg shadow-cyan-900/20 uppercase tracking-widest"
+        >
+          Repeat
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const myText =
+        "Success in typing competitions depends on speed, accuracy, and concentration.";
+
+      const startScreen = document.getElementById("start-screen");
+      const gameSection = document.getElementById("game-section");
+      const resultScreen = document.getElementById("result-screen");
+      const textDisplay = document.getElementById("text-display");
+      const input = document.getElementById("typing-input");
+      const timerDisplay = document.getElementById("timer");
+      const finalTimeDisplay = document.getElementById("final-time");
+
+      let startTime;
+      let timerInterval;
+      let isStarted = false;
+      let charIndex = 0;
+
+      myText.split("").forEach((char) => {
+        const span = document.createElement("span");
+        span.innerText = char;
+        span.classList.add("char");
+        textDisplay.appendChild(span);
+      });
+
+      const characters = textDisplay.querySelectorAll(".char");
+
+      document.getElementById("start-btn").addEventListener("click", () => {
+        startScreen.style.opacity = "0";
+        setTimeout(() => {
+          startScreen.classList.add("hidden");
+          gameSection.classList.remove("hidden");
+          input.focus();
+          updateVisuals();
+        }, 300);
+      });
+
+      input.addEventListener("input", (e) => {
+        if (!isStarted) {
+          isStarted = true;
+          startTime = Date.now();
+          startTimer();
+        }
+
+        const val = input.value;
+        const lastChar = val[val.length - 1];
+
+        if (charIndex < characters.length) {
+          if (lastChar === characters[charIndex].innerText) {
+            // to‘g‘ri yozildi
+            characters[charIndex].classList.add("correct");
+            characters[charIndex].classList.remove("incorrect");
+            charIndex++;
+          } else {
+            // xato yozildi — oldinga o‘tmaydi
+            characters[charIndex].classList.add("incorrect");
+            input.value = "";
+            return;
+          }
+
+          updateVisuals();
+
+          if (charIndex === characters.length) {
+            finishGame();
+          }
+        }
+
+        input.value = "";
+      });
+
+      function updateVisuals() {
+        characters.forEach((s) => s.classList.remove("cursor"));
+        if (charIndex < characters.length) {
+          characters[charIndex].classList.add("cursor");
+        }
+      }
+
+      function startTimer() {
+        timerInterval = setInterval(() => {
+          const timeElapsed = (Date.now() - startTime) / 1000;
+          timerDisplay.innerText = timeElapsed.toFixed(1);
+        }, 100);
+      }
+
+      function finishGame() {
+        clearInterval(timerInterval);
+        const totalTime = ((Date.now() - startTime) / 1000).toFixed(1);
+        gameSection.classList.add("hidden");
+        resultScreen.classList.remove("hidden");
+        finalTimeDisplay.innerText = totalTime;
+      }
+
+      document.addEventListener("click", () => {
+        if (isStarted) input.focus();
+      });
+    </script>
+  </body>
+</html>
